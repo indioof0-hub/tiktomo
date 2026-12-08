@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikCoins - Recarga</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f5f5;
+  color: #161823;
+}
+
+header {
+  background: white;
+  padding: 18px;
+  border-bottom: 1px solid #ddd;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+header span {
+  color: #fe2c55;
+}
+
+.container {
+  max-width: 600px;
+  margin: 25px auto;
+  padding: 20px;
+  background: white;
+  border-radius: 12px;
+}
+
+h2 {
+  font-size: 22px;
+}
+
+.notice {
+  background: #fff4d6;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  color: #765500;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin: 10px 0 20px;
+  font-size: 16px;
+}
+
+.packages {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.package {
+  border: 2px solid #eee;
+  border-radius: 10px;
+  padding: 18px 10px;
+  text-align: center;
+  cursor: pointer;
+  background: white;
+}
+
+.package.selected {
+  border-color: #fe2c55;
+  background: #fff4f6;
+}
+
+.coin {
+  display: inline-flex;
+  width: 34px;
+  height: 34px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(
+    145deg,
+    #fff1a8,
+    #f6c644 35%,
+    #d58a08 70%,
+    #ffe58a
+  );
+  border: 2px solid #d99b16;
+  color: #8a5700;
+  font-size: 19px;
+  font-weight: bold;
+  box-shadow: 0 2px 4px #0002;
+  margin-bottom: 8px;
+}
+
+.price {
+  color: #666;
+  margin-top: 8px;
+}
+
+button {
+  width: 100%;
+  background: #fe2c55;
+  color: white;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.result {
+  display: none;
+  text-align: center;
+  padding: 25px 5px;
+}
+
+.result h2 {
+  color: #16a05d;
+}
+
+footer {
+  text-align: center;
+  font-size: 12px;
+  color: #777;
+  margin-top: 25px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  TikTok <span>Coins</span>
+</header>
+
+<div class="container">
+
+  <div class="notice">
+    Ambiente de demonstração • Valores fictícios
+  </div>
+
+  <div id="formulario">
+
+    <h2>Recarregar moedas</h2>
+
+    <label>Nome de usuário</label>
+
+    <input
+      type="text"
+      id="username"
+      placeholder="@seu_usuario"
+    >
+
+    <h3>Escolha seu pacote</h3>
+
+    <div class="packages">
+
+      <div class="package selected"
+      data-coins="70" data-price="4,90">
+        <div class="coin">★</div>
+        <strong>70 moedas</strong>
+        <div class="price">R$ 4,90</div>
+      </div>
+
+      <div class="package"
+      data-coins="350" data-price="24,90">
+        <div class="coin">★</div>
+        <strong>350 moedas</strong>
+        <div class="price">R$ 24,90</div>
+      </div>
+
+      <div class="package"
+      data-coins="700" data-price="49,90">
+        <div class="coin">★</div>
+        <strong>700 moedas</strong>
+        <div class="price">R$ 49,90</div>
+      </div>
+
+      <div class="package"
+      data-coins="1400" data-price="99,90">
+        <div class="coin">★</div>
+        <strong>1.400 moedas</strong>
+        <div class="price">R$ 99,90</div>
+      </div>
+
+      <div class="package"
+      data-coins="3500" data-price="249,90">
+        <div class="coin">★</div>
+        <strong>3.500 moedas</strong>
+        <div class="price">R$ 249,90</div>
+      </div>
+
+      <div class="package"
+      data-coins="7000" data-price="499,90">
+        <div class="coin">★</div>
+        <strong>7.000 moedas</strong>
+        <div class="price">R$ 499,90</div>
+      </div>
+
+    </div>
+
+    <button id="recharge" disabled>
+      Simular recarga
+    </button>
+
+  </div>
+
+  <div class="result" id="result">
+
+    <div class="coin" style="width:65px;height:65px;font-size:35px">
+      ★
+    </div>
+
+    <h2>Simulação concluída!</h2>
+
+    <p id="details"></p>
+
+    <button onclick="resetPage()">Voltar</button>
+
+  </div>
+
+  <footer>
+    Projeto demonstrativo independente.
+    Não afiliado ao TikTok.
+  </footer>
+
+</div>
+
+<script>
+const packages = document.querySelectorAll(".package");
+const username = document.getElementById("username");
+const recharge = document.getElementById("recharge");
+
+let selected = packages[0];
+
+packages.forEach(item => {
+  item.addEventListener("click", () => {
+    packages.forEach(p =>
+      p.classList.remove("selected")
+    );
+
+    item.classList.add("selected");
+    selected = item;
+  });
+});
+
+username.addEventListener("input", () => {
+  recharge.disabled =
+    username.value.trim().length === 0;
+});
+
+recharge.addEventListener("click", () => {
+  const user = username.value.trim();
+
+  if (!user) return;
+
+  const coins = selected.dataset.coins;
+  const price = selected.dataset.price;
+
+  document.getElementById("formulario")
+    .style.display = "none";
+
+  const details = document.getElementById("details");
+
+  details.textContent =
+    "Conta demonstrativa: " + user +
+    " | Pacote: " + coins +
+    " moedas | Valor fictício: R$ " + price +
+    ". Nenhuma recarga real foi realizada.";
+
+  document.getElementById("result")
+    .style.display = "block";
+});
+
+function resetPage() {
+  document.getElementById("result")
+    .style.display = "none";
+
+  document.getElementById("formulario")
+    .style.display = "block";
+}
+</script>
+
+</body>
+</html>
